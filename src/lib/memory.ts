@@ -5,11 +5,6 @@ import type { Caban, Memory } from "./types";
 // Keep a single in-memory snapshot for API reads inside this process.
 let memory: Memory | null = null;
 
-function buildRoom(id: number): string {
-    // Cabin ids start at 1, while booking rooms start at 101.
-    return String(100 + id);
-}
-
 export async function getMemory(): Promise<Memory> {
     if (memory) {
         return memory;
@@ -22,14 +17,13 @@ export async function getMemory(): Promise<Memory> {
         bookings.map((booking) => [booking.room, booking]),
     );
 
-    // Join map positions with booking info so API consumers get one shape.
+    // Cabanas start as available; the guest list is only used for validation.
     const mappedCabanas: Caban[] = cabanas.map((caban) => {
-        const room = buildRoom(caban.id);
-        const booking = bookingsByRoom.get(room);
         return {
             ...caban,
-            room,
-            guestName: booking?.guestName ?? null,
+            available: true,
+            bookedRoom: null,
+            guestName: null,
         };
     });
     memory = {
@@ -43,4 +37,51 @@ export async function getMemory(): Promise<Memory> {
 
 export function resetMemory(): void {
     memory = null;
+}
+
+export async function getCabanaById(id: number): Promise<Caban | undefined> {
+    const memory = await getMemory();
+    return memory.cabanas.find((caban) => caban.id === id);
+}
+
+export async function bookCabana(
+    id: number,
+    room: string,
+    guestName: string,
+): Promise<{
+    status: number;
+    message: string;
+    cabana?: Caban;
+}> {
+    const memory = await getMemory();
+    const cabana = memory.cabanas.find((item) => item.id === id);
+
+    if (!cabana) {
+        return { status: 404, message: "Cabana not found" };
+    }
+
+    if (!cabana.available) {
+        return { status: 409, message: "This cabana is not available" };
+    }
+
+    const normalizedRoom = room.trim();
+    const normalizedGuestName = guestName.trim();
+    const booking = memory.bookingsByRoom.get(normalizedRoom);
+
+    if (!booking || booking.guestName !== normalizedGuestName) {
+        return {
+            status: 400,
+            message: "Room number and guest name do not match our records",
+        };
+    }
+
+    cabana.available = false;
+    cabana.bookedRoom = booking.room;
+    cabana.guestName = booking.guestName;
+
+    return {
+        status: 200,
+        message: "Cabana booked successfully",
+        cabana,
+    };
 }

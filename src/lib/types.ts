@@ -12,7 +12,8 @@ export type Guest = {
 };
 
 export type Caban = Position & {
-    room: string;
+    available: boolean;
+    bookedRoom: string | null;
     guestName: string | null;
 };
 

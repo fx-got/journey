@@ -1,11 +1,10 @@
 import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { getDataPaths } from "./data-paths";
 import type { Position, Tile } from "./types";
 
 // Read the ASCII map from the project root so server code can reuse it.
 async function readMapFile(): Promise<string> {
-    const filePath = path.join(process.cwd(), "map.ascii");
-    return readFile(filePath, "utf8");
+    return readFile(getDataPaths().mapPath, "utf8");
 }
 
 // Convert map cells into coordinate objects for every cabin tile.
