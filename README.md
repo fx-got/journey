@@ -1,63 +1,131 @@
-# Resort Map — Code Test
+# Journey Resort Cabana Map
 
-*You are creating the world's first interactive cabana booking website for luxury resorts. Our goal is to offer guests a seamless digital experience: browse an interactive map of the resort, see poolside cabanas availability in real time, and book their ideal lounging spot just steps from the pool—all with just a couple of clicks. This project integrates a visually-rich resort map with live cabana availability and booking, redefining poolside convenience for our guests. Map format and asset usage are described below.*
+Interactive resort map for viewing live cabana availability and booking poolside cabanas through a REST API.
 
----
+## Features
 
-## Task
+- Interactive resort map rendered from an ASCII layout file and image tiles
+- REST API for map data, cabana details, and cabana booking
+- In-memory cabana booking state with immediate map refresh after booking
+- Guest validation against the provided bookings file
+- Human-readable validation and data-file error messages
+- Automated tests for backend logic, API routes, and frontend booking flows
 
-Build a webapp that displays the resort map and allows guests to book cabanas. The frontend should rely entirely on a RESTful API for all data.
+## Requirements
 
-- **Backend:** Provides a RESTful API that serves all information needed to display the interactive, bookable resort map and to handle cabana bookings.
-- **Frontend:** Provides an interactive resort map and enables cabana booking.
+- Bun
 
-  - **Resort Map View:**
-    - Displays a visual map of the resort using tiles from `assets`.
-    - Map layout and cabana availability are rendered based on the API response.
-    - Legend:
-      - `W` = cabana
-      - `p` = pool
-      - `#` = path
-      - `c` = chalet
-      - `.` = empty space
+## Run The App
 
-  - **Cabana Interaction:**
-    - When a guest clicks on a cabana (`W`):
-      - If the cabana is **available**, show a booking interface (1-step flow: prompt for room number and guest name). Show confirmation of booking and redirect back to map view.
-      - If the cabana is **unavailable**, display information that it's not available.
+Use the single entrypoint from the repository root:
 
-  - **Booking Feedback:**
-    - Once a cabana is booked, update the map immediately to show that it is no longer available (e.g., use a distinct visual style for booked cabanas).
+```bash
+./run.sh
+```
 
-  - **Validation:** Booking is only allowed if room number and name match a current guest (validated via API using the bookings file).
+Custom data files are supported:
 
-The backend reads map layout and booking/guest data from files specified via CLI options: `--map <path-to-map>` (for the ASCII resort map; defaults to the repository's `map.ascii`) and `--bookings <path-to-bookings>` (for bookings and guest information; defaults to the repository's `bookings.json`). The single entrypoint script forwards those values to the app through explicit environment variables instead of a temporary config file.
-Be sure to use the provided example map (`map.ascii`) and bookings (`bookings.json`) files as the required format for your input files.
+```bash
+./run.sh --map ./map.ascii --bookings ./bookings.json
+```
 
-There is no need for persistent storage for cabana bookings—in-memory or session state on the backend is fine.
+Absolute paths are also supported:
 
-No auth—assume that knowing room number and guest name is sufficient auth.
+```bash
+./run.sh --map /absolute/path/to/map.ascii --bookings /absolute/path/to/bookings.json
+```
 
-The booking flow should end with a clear confirmation and the map visibly updated (booked cabana distinct). Errors (e.g. invalid room/name) should show a short, human-readable message.
+The app starts both the frontend and backend through the same Next.js process. By default it runs in development mode on port `3000`.
 
----
+## API
 
-## Deliverables
+- `GET /api/map`
+Returns the tile grid and all cabana availability data.
 
-- **Source code** in a git repository (please provide a link and make sure we have permissions to view/download code).
-- **README:** Please ensure your README is well-structured, concise, and clearly documents how to run and use your app.
-Readme should containt a short paragraph explaining your core design decisions and any trade-offs (e.g. why you structured the API/UI as you did, what you kept simple or skipped).
-- **Single entrypoint:** Provide a **single command** (e.g. `./run.sh`, `npm run start`, or `dotnet run`) that launches both backend and frontend together, so reviewers need only run one command from the project root. This starting command **must accept** the `--map <path>` and `--bookings <path>` arguments so reviewers can specify alternative map or bookings files at startup.
-- **AI-assisted workflow documentation:** Please include your AI workflow in `AI.md`. Which tools you used, what kind of prompts and how many steps it took. This will not be judged, but a topic we would like to discuss during the interview.
-- **Screenshot:** Please include a screenshot (in your repository, e.g., `screenshot.png`) showing your running solution (map view).
-- **Automated Tests:** Include automated tests covering core backend and frontend functionality. Tests should validate booking logic, REST API behavior, map updates, and UI responses to typical user actions. Document how to run all tests in the README.
-- **LLM use:** If you use an LLM or coding agent (which we encourage), include the key prompts or agent setup you used. We may ask detailed questions about both the solution and how you used the tooling.
+- `GET /api/cabanas/:id`
+Returns one cabana by id.
 
----
+- `POST /api/cabanas/:id/book`
+Books an available cabana for a valid guest.
 
-## General notes
+Request body:
 
-- **Languages:** Use **.NET and/or JavaScript/TypeScript** only. Other languages are not in scope.
-- Keep it simple; avoid over-engineering. Within that stack, any reasonable libraries or frameworks are fine as long as they are documented.
-- No real auth or persistent storage required—in-memory/session state for cabana bookings is enough.
-- When in doubt, assume we had a simple solution in mind; feel free to ask questions.
+```json
+{
+  "room": "101",
+  "guestName": "Alice Smith"
+}
+```
+
+## Test
+
+Run all automated tests:
+
+```bash
+bun run test
+```
+
+Run the test watcher:
+
+```bash
+bun run test:watch
+```
+
+Run lint:
+
+```bash
+bun run lint
+```
+
+Run a production build check:
+
+```bash
+bun run build
+```
+
+## Screenshot
+
+Add the final map screenshot at the repository root as:
+
+```text
+screenshot.png
+```
+
+## Design Decisions
+
+This solution keeps the app as a single Next.js project with App Router API routes so the frontend and backend can be launched with one command and share the same type definitions. The backend owns all file parsing, validation, and booking state, while the client only consumes the REST API and renders the map.
+
+## Trade-Offs
+
+- Booking state is stored in memory, which keeps the implementation simple and matches the task, but it resets when the process restarts.
+- The map is read from an ASCII file and translated into image-based tiles in the frontend, which keeps the API data-oriented and presentation-agnostic.
+- The app favors a compact architecture over introducing a separate database, service layer, or dedicated state machine.
+
+## Project Structure
+
+- `src/app/page.tsx`
+Main client page and booking flow state.
+
+- `src/app/api`
+REST API routes.
+
+- `src/lib`
+Server-side data loading, validation, and booking logic.
+
+- `src/app/components`
+Map and modal UI components.
+
+- `map.ascii`
+Default resort layout.
+
+- `bookings.json`
+Default guest data.
+
+- `AI.md`
+AI-assisted workflow notes.
+
+## Notes
+
+- Booking is allowed only when room number and guest name match a guest in `bookings.json`.
+- After a successful booking, the cabana is marked as booked immediately and the UI returns to the map.
+- If a map or bookings file is malformed, the API returns a readable error message instead of failing silently.
