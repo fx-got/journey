@@ -11,15 +11,26 @@ export type Guest = {
     guestName: string;
 };
 
-export type Caban = Position & {
+export type Cabana = Position & {
     available: boolean;
     bookedRoom: string | null;
     guestName: string | null;
 };
 
+export type MapResponse = {
+    tiles: Tile[][];
+    cabanas: Cabana[];
+};
+
+export type BookingResponse = {
+    success: boolean;
+    message: string;
+    cabana: Cabana | null;
+};
+
 export type Memory = {
     map: Tile[][];
-    cabanas: Caban[];
+    cabanas: Cabana[];
     bookings: Guest[];
     bookingsByRoom: Map<string, Guest>;
 };

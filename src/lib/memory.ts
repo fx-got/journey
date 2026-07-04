@@ -1,6 +1,6 @@
 import { readBookings } from "./bookings";
 import { loadMap } from "./map";
-import type { Caban, Memory } from "./types";
+import type { Cabana, Memory } from "./types";
 
 // Keep a single in-memory snapshot for API reads inside this process.
 let memory: Memory | null = null;
@@ -18,7 +18,7 @@ export async function getMemory(): Promise<Memory> {
     );
 
     // Cabanas start as available; the guest list is only used for validation.
-    const mappedCabanas: Caban[] = cabanas.map((caban) => {
+    const mappedCabanas: Cabana[] = cabanas.map((caban) => {
         return {
             ...caban,
             available: true,
@@ -39,7 +39,7 @@ export function resetMemory(): void {
     memory = null;
 }
 
-export async function getCabanaById(id: number): Promise<Caban | undefined> {
+export async function getCabanaById(id: number): Promise<Cabana | undefined> {
     const memory = await getMemory();
     return memory.cabanas.find((caban) => caban.id === id);
 }
@@ -51,7 +51,7 @@ export async function bookCabana(
 ): Promise<{
     status: number;
     message: string;
-    cabana?: Caban;
+    cabana?: Cabana;
 }> {
     const memory = await getMemory();
     const cabana = memory.cabanas.find((item) => item.id === id);
@@ -65,10 +65,13 @@ export async function bookCabana(
     }
 
     const normalizedRoom = room.trim();
-    const normalizedGuestName = guestName.trim();
+    const normalizedGuestName = guestName.trim().toLowerCase();
     const booking = memory.bookingsByRoom.get(normalizedRoom);
 
-    if (!booking || booking.guestName !== normalizedGuestName) {
+    if (
+        !booking ||
+        booking.guestName.trim().toLowerCase() !== normalizedGuestName
+    ) {
         return {
             status: 400,
             message: "Room number and guest name do not match our records",

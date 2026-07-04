@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getErrorResponse } from "@/lib/data-errors";
 import { getCabanaById } from "@/lib/memory";
 
 type Context = {
@@ -12,14 +13,27 @@ export async function GET(_: Request, { params }: Context) {
     const cabanaId = Number(id);
 
     if (!Number.isInteger(cabanaId) || cabanaId < 1) {
-        return NextResponse.json({ error: "Invalid cabana id" }, { status: 400 });
+        return NextResponse.json(
+            { message: "Invalid cabana id" },
+            { status: 400 },
+        );
     }
 
-    const caban = await getCabanaById(cabanaId);
+    let caban;
+
+    try {
+        caban = await getCabanaById(cabanaId);
+    } catch (error) {
+        const response = getErrorResponse(error);
+        return NextResponse.json(
+            { message: response.message },
+            { status: response.status },
+        );
+    }
 
     if (!caban) {
         return NextResponse.json(
-            { error: "Cabana not found" },
+            { message: "Cabana not found" },
             { status: 404 },
         );
     }

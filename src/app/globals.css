@@ -1,26 +1,186 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #161210;
+  --foreground: #f6efe4;
+  --panel: #241c18;
+  --panel-muted: #1d1714;
+  --border: #4f4034;
+  --text-muted: #c7b8a3;
+  --text-soft: #8f7f6c;
+  --accent: #dcc38a;
+  --danger: #d6909d;
+  --overlay: #00000052;
+  --panel-border: #4f403473;
+  --panel-muted-bg: #1d1714cc;
+  --panel-muted-border: #4f40344d;
+  --border-soft: #4f403459;
+  --notice-accent-bg: #dcc38a29;
+  --notice-accent-border: #dcc38a73;
+  --notice-danger-bg: #d6909d29;
+  --notice-danger-border: #d6909d73;
+  --button-primary-disabled: #e7d7b1;
+  --cabana-id-bg: #161210a6;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--background);
+  --color-panel: var(--panel);
+  --color-panel-muted: var(--panel-muted);
+  --color-border: var(--border);
+  --color-text: var(--foreground);
+  --color-text-muted: var(--text-muted);
+  --color-text-soft: var(--text-soft);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-overlay: var(--overlay);
+  --color-panel-border: var(--panel-border);
+  --color-panel-muted-bg: var(--panel-muted-bg);
+  --color-panel-muted-border: var(--panel-muted-border);
+  --color-border-soft: var(--border-soft);
+  --color-notice-accent-bg: var(--notice-accent-bg);
+  --color-notice-accent-border: var(--notice-accent-border);
+  --color-notice-danger-bg: var(--notice-danger-bg);
+  --color-notice-danger-border: var(--notice-danger-border);
+  --color-button-primary-disabled: var(--button-primary-disabled);
+  --color-cabana-id-bg: var(--cabana-id-bg);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .ui-canvas {
+    background-color: var(--color-canvas);
+    color: var(--color-text);
+  }
+
+  .ui-panel {
+    background-color: var(--color-panel);
+    border-color: var(--color-panel-border);
+  }
+
+  .ui-shadow-panel {
+    box-shadow: 0 24px 80px var(--color-overlay);
+  }
+
+  .ui-panel-muted {
+    background-color: var(--color-panel-muted-bg);
+    border-color: var(--color-panel-muted-border);
+  }
+
+  .ui-border {
+    border-color: var(--color-border);
+  }
+
+  .ui-border-soft {
+    border-color: var(--color-border-soft);
+  }
+
+  .ui-text-main {
+    color: var(--color-text);
+  }
+
+  .ui-text-muted {
+    color: var(--color-text-muted);
+  }
+
+  .ui-text-soft {
+    color: var(--color-text-soft);
+  }
+
+  .ui-text-accent {
+    color: var(--color-accent);
+  }
+
+  .ui-input {
+    background-color: var(--color-panel-muted);
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .ui-input:focus {
+    border-color: var(--color-accent);
+  }
+
+  .ui-ring-accent {
+    box-shadow: 0 0 0 2px var(--color-accent), 0 0 0 4px var(--color-canvas);
+  }
+
+  .ui-notice-success {
+    background-color: var(--color-notice-accent-bg);
+    border-color: var(--color-notice-accent-border);
+    color: var(--color-text);
+  }
+
+  .ui-notice-error {
+    background-color: var(--color-notice-danger-bg);
+    border-color: var(--color-notice-danger-border);
+    color: var(--color-text);
+  }
+
+  .ui-notice-info {
+    background-color: var(--color-notice-accent-bg);
+    border-color: var(--color-notice-accent-border);
+    color: var(--color-text);
+  }
+
+  .ui-badge-open {
+    background-color: var(--color-accent);
+    color: var(--color-panel-muted);
+  }
+
+  .ui-badge-booked {
+    background-color: var(--color-danger);
+    color: var(--color-panel-muted);
+  }
+
+  .ui-button-primary {
+    background-color: var(--color-accent);
+    color: var(--color-panel-muted);
+  }
+
+  .ui-button-primary:hover {
+    filter: brightness(1.04);
+  }
+
+  .ui-button-primary:disabled {
+    background-color: var(--color-button-primary-disabled);
+  }
+
+  .ui-button-secondary {
+    border-color: var(--color-border);
+    color: var(--color-text);
+  }
+
+  .ui-button-secondary:hover {
+    border-color: var(--color-text-soft);
+  }
+
+  .ui-cabana-id {
+    background-color: var(--color-cabana-id-bg);
+    color: var(--color-text);
+  }
+
+  .ui-swatch-accent {
+    background-color: var(--color-accent);
+  }
+
+  .ui-swatch-danger {
+    background-color: var(--color-danger);
+  }
+
+  .ui-swatch-muted {
+    background-color: var(--color-text-muted);
+  }
+
+  .ui-swatch-soft {
+    background-color: var(--color-text-soft);
+  }
 }

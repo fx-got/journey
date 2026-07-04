@@ -31,7 +31,7 @@ Build a webapp that displays the resort map and allows guests to book cabanas. T
 
   - **Validation:** Booking is only allowed if room number and name match a current guest (validated via API using the bookings file).
 
-The backend reads map layout and booking/guest data from files specified via CLI options: `--map <path-to-map>` (for the ASCII resort map; defaults to `map.ascii` in the working directory) and `--bookings <path-to-bookings>` (for bookings and guest information; defaults to `bookings.json` in the working directory).
+The backend reads map layout and booking/guest data from files specified via CLI options: `--map <path-to-map>` (for the ASCII resort map; defaults to the repository's `map.ascii`) and `--bookings <path-to-bookings>` (for bookings and guest information; defaults to the repository's `bookings.json`). The single entrypoint script forwards those values to the app through explicit environment variables instead of a temporary config file.
 Be sure to use the provided example map (`map.ascii`) and bookings (`bookings.json`) files as the required format for your input files.
 
 There is no need for persistent storage for cabana bookings—in-memory or session state on the backend is fine.

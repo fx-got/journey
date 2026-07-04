@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getErrorResponse } from "@/lib/data-errors";
 import { bookCabana } from "@/lib/memory";
 
 type Context = {
@@ -20,7 +21,17 @@ export async function POST(request: Request, { params }: Context) {
         return NextResponse.json({ message: "Invalid cabana id" }, { status: 400 });
     }
 
-    const body = (await request.json()) as BookCabanaRequest;
+    let body: BookCabanaRequest;
+
+    try {
+        body = (await request.json()) as BookCabanaRequest;
+    } catch {
+        return NextResponse.json(
+            { message: "Request body must be valid JSON" },
+            { status: 400 },
+        );
+    }
+
     const room = body.room?.trim();
     const guestName = body.guestName?.trim();
 
@@ -31,7 +42,17 @@ export async function POST(request: Request, { params }: Context) {
         );
     }
 
-    const result = await bookCabana(cabanaId, room, guestName);
+    let result;
+
+    try {
+        result = await bookCabana(cabanaId, room, guestName);
+    } catch (error) {
+        const response = getErrorResponse(error);
+        return NextResponse.json(
+            { message: response.message, success: false, cabana: null },
+            { status: response.status },
+        );
+    }
 
     return NextResponse.json(
         {

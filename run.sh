@@ -6,6 +6,17 @@ ROOT_DIR="$(dirname "$(realpath "$0")")"
 MAP_PATH="$ROOT_DIR/map.ascii"
 BOOKINGS_PATH="$ROOT_DIR/bookings.json"
 
+resolve_input_path() {
+  local input_path="$1"
+
+  if [[ "$input_path" = /* ]]; then
+    realpath -m "$input_path"
+    return
+  fi
+
+  realpath -m "$ROOT_DIR/$input_path"
+}
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --map)
@@ -14,7 +25,7 @@ while [[ $# -gt 0 ]]; do
         exit 1
       fi
 
-      MAP_PATH="$(realpath -m "$ROOT_DIR/$2")"
+      MAP_PATH="$(resolve_input_path "$2")"
       shift 2
       ;;
     --bookings)
@@ -23,7 +34,7 @@ while [[ $# -gt 0 ]]; do
         exit 1
       fi
 
-      BOOKINGS_PATH="$(realpath -m "$ROOT_DIR/$2")"
+      BOOKINGS_PATH="$(resolve_input_path "$2")"
       shift 2
       ;;
     *)
@@ -34,10 +45,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-cat > "$ROOT_DIR/.journey-data-paths.json" <<EOF
-{"mapPath":"$MAP_PATH","bookingsPath":"$BOOKINGS_PATH"}
-EOF
-
-trap 'rm -f "$ROOT_DIR/.journey-data-paths.json"' EXIT INT TERM
+export JOURNEY_MAP_PATH="$MAP_PATH"
+export JOURNEY_BOOKINGS_PATH="$BOOKINGS_PATH"
 
 exec bun run dev
