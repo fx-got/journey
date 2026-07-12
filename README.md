@@ -83,14 +83,6 @@ Run a production build check:
 bun run build
 ```
 
-## Screenshot
-
-Add the final map screenshot at the repository root as:
-
-```text
-screenshot.png
-```
-
 ## Design Decisions
 
 This solution keeps the app as a single Next.js project with App Router API routes so the frontend and backend can be launched with one command and share the same type definitions. The backend owns all file parsing, validation, and booking state, while the client only consumes the REST API and renders the map.
