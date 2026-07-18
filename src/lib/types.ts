@@ -13,8 +13,12 @@ export type Guest = {
 
 export type Cabana = Position & {
     available: boolean;
-    bookedRoom: string | null;
-    guestName: string | null;
+};
+
+export type CabanaReservation = {
+    cabanaId: number;
+    room: string;
+    guestName: string;
 };
 
 export type MapResponse = {
@@ -25,12 +29,5 @@ export type MapResponse = {
 export type BookingResponse = {
     success: boolean;
     message: string;
-    cabana: Cabana | null;
-};
-
-export type Memory = {
-    map: Tile[][];
-    cabanas: Cabana[];
-    bookings: Guest[];
-    bookingsByRoom: Map<string, Guest>;
+    cabana: Pick<Cabana, "id" | "available"> | null;
 };

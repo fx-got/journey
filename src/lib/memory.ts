@@ -1,47 +1,54 @@
 import { readBookings } from "./bookings";
 import { loadMap } from "./map";
-import type { Cabana, Memory } from "./types";
+import type { Cabana, CabanaReservation, Guest, Tile } from "./types";
+
+type Memory = {
+    map: Tile[][];
+    cabanas: Cabana[];
+    reservations: CabanaReservation[];
+    bookingsByRoom: Map<string, Guest>;
+};
 
 // Keep a single in-memory snapshot for API reads inside this process.
-let memory: Memory | null = null;
+let memoryPromise: Promise<Memory> | null = null;
 
-export async function getMemory(): Promise<Memory> {
-    if (memory) {
-        return memory;
-    }
-
-    // Load raw files once, then serve normalized data from memory.
-    const { rows, cabanas } = await loadMap();
-    const bookings = await readBookings();
+async function initializeMemory(): Promise<Memory> {
+    const [{ rows, cabanas }, bookings] = await Promise.all([
+        loadMap(),
+        readBookings(),
+    ]);
     const bookingsByRoom = new Map(
         bookings.map((booking) => [booking.room, booking]),
     );
 
-    // Cabanas start as available; the guest list is only used for validation.
+    // Public cabana state never contains guest or room details.
     const mappedCabanas: Cabana[] = cabanas.map((caban) => {
         return {
             ...caban,
             available: true,
-            bookedRoom: null,
-            guestName: null,
         };
     });
-    memory = {
+    return {
         map: rows,
         cabanas: mappedCabanas,
-        bookings,
+        reservations: [],
         bookingsByRoom,
     };
-    return memory;
+}
+
+export async function getMemory(): Promise<Memory> {
+    memoryPromise ??= initializeMemory();
+
+    try {
+        return await memoryPromise;
+    } catch (error) {
+        memoryPromise = null;
+        throw error;
+    }
 }
 
 export function resetMemory(): void {
-    memory = null;
-}
-
-export async function getCabanaById(id: number): Promise<Cabana | undefined> {
-    const memory = await getMemory();
-    return memory.cabanas.find((caban) => caban.id === id);
+    memoryPromise = null;
 }
 
 export async function bookCabana(
@@ -79,8 +86,11 @@ export async function bookCabana(
     }
 
     cabana.available = false;
-    cabana.bookedRoom = booking.room;
-    cabana.guestName = booking.guestName;
+    memory.reservations.push({
+        cabanaId: cabana.id,
+        room: booking.room,
+        guestName: booking.guestName,
+    });
 
     return {
         status: 200,

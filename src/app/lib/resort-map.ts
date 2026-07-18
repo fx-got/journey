@@ -2,10 +2,6 @@ import type { Tile } from "@/lib/types";
 
 export const TILE_SIZE = 56;
 
-export const tileBackgrounds: Record<".", string> = {
-    ".": "url('/assets/parchmentBasic.png')",
-};
-
 function hasPath(tiles: Tile[][], x: number, y: number): boolean {
     return tiles[y]?.[x] === "#";
 }

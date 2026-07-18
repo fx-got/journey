@@ -10,8 +10,6 @@ const baseCabana: Cabana = {
     x: 1,
     y: 1,
     available: true,
-    bookedRoom: null,
-    guestName: null,
 };
 
 const initialMap: MapResponse = {
@@ -49,8 +47,6 @@ describe("Home page", () => {
                     cabana: {
                         ...baseCabana,
                         available: false,
-                        bookedRoom: "101",
-                        guestName: "Alice Smith",
                     },
                 }),
             )
@@ -61,8 +57,6 @@ describe("Home page", () => {
                         {
                             ...baseCabana,
                             available: false,
-                            bookedRoom: "101",
-                            guestName: "Alice Smith",
                         },
                     ],
                 }),
@@ -92,7 +86,7 @@ describe("Home page", () => {
         );
 
         expect(await screen.findByText(/Your reservation is confirmed/i)).toBeInTheDocument();
-        expect(screen.getByText("Alice Smith")).toBeInTheDocument();
+        expect(screen.queryByText("Alice Smith")).not.toBeInTheDocument();
         expect(fetchMock).toHaveBeenNthCalledWith(1, "/api/map", { cache: "no-store" });
         expect(fetchMock).toHaveBeenNthCalledWith(
             2,

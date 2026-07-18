@@ -4,7 +4,6 @@ import {
     getPathSprite,
     getPoolBounds,
     TILE_SIZE,
-    tileBackgrounds,
 } from "@/app/lib/resort-map";
 import { NoticeBanner } from "@/app/components/notice-banner";
 import type { Notice } from "@/app/lib/resort-types";
@@ -99,7 +98,7 @@ export function ResortMapSection({
                                         height: TILE_SIZE,
                                         backgroundImage:
                                             tile === "."
-                                                ? tileBackgrounds[tile]
+                                                ? "url('/assets/parchmentBasic.png')"
                                                 : tile === "p"
                                                   ? "url('/assets/textureWater.png')"
                                                   : tile === "c"

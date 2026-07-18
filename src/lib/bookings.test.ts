@@ -53,4 +53,25 @@ describe("readBookings", () => {
             ),
         );
     });
+
+    it("rejects empty guest fields", async () => {
+        await createBookingsFile(
+            JSON.stringify([{ room: "   ", guestName: "Alice Smith" }]),
+        );
+
+        await expect(readBookings()).rejects.toEqual(
+            new DataFileError(
+                "Booking entry #1 must not contain empty room or guestName values",
+            ),
+        );
+    });
+
+    it("reports a missing bookings file", async () => {
+        process.env.JOURNEY_BOOKINGS_PATH = path.join(
+            tmpdir(),
+            "journey-missing-bookings.json",
+        );
+
+        await expect(readBookings()).rejects.toThrow("Could not read bookings file");
+    });
 });

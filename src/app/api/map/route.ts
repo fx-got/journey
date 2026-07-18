@@ -8,7 +8,12 @@ export async function GET() {
 
         return NextResponse.json({
             tiles: memory.map,
-            cabanas: memory.cabanas,
+            cabanas: memory.cabanas.map(({ id, x, y, available }) => ({
+                id,
+                x,
+                y,
+                available,
+            })),
         });
     } catch (error) {
         const response = getErrorResponse(error);

@@ -4,21 +4,17 @@ import { DataFileError } from "@/lib/data-errors";
 
 const {
     getMemoryMock,
-    getCabanaByIdMock,
     bookCabanaMock,
 } = vi.hoisted(() => ({
     getMemoryMock: vi.fn(),
-    getCabanaByIdMock: vi.fn(),
     bookCabanaMock: vi.fn(),
 }));
 
 vi.mock("@/lib/memory", () => ({
     getMemory: getMemoryMock,
-    getCabanaById: getCabanaByIdMock,
     bookCabana: bookCabanaMock,
 }));
 
-import { GET as getCabanaRoute } from "@/app/api/cabanas/[id]/route";
 import { POST as postBookCabanaRoute } from "@/app/api/cabanas/[id]/book/route";
 import { GET as getMapRoute } from "@/app/api/map/route";
 
@@ -30,18 +26,28 @@ describe("API routes", () => {
     it("returns the full map payload", async () => {
         getMemoryMock.mockResolvedValue({
             map: [["W"]],
-            cabanas: [{ id: 1, x: 0, y: 0, available: true, bookedRoom: null, guestName: null }],
+            cabanas: [{
+                id: 1,
+                x: 0,
+                y: 0,
+                available: true,
+                bookedRoom: "101",
+                guestName: "Alice Smith",
+            }],
         });
 
         const response = await getMapRoute();
 
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({
+        const body = await response.json();
+        expect(body).toEqual({
             tiles: [["W"]],
             cabanas: [
-                { id: 1, x: 0, y: 0, available: true, bookedRoom: null, guestName: null },
+                { id: 1, x: 0, y: 0, available: true },
             ],
         });
+        expect(body.cabanas[0]).not.toHaveProperty("guestName");
+        expect(body.cabanas[0]).not.toHaveProperty("bookedRoom");
     });
 
     it("surfaces map data errors as human-readable responses", async () => {
@@ -55,38 +61,49 @@ describe("API routes", () => {
         });
     });
 
-    it("returns a single cabana by id", async () => {
-        getCabanaByIdMock.mockResolvedValue({
-            id: 3,
-            x: 4,
-            y: 5,
-            available: false,
-            bookedRoom: "101",
-            guestName: "Alice Smith",
-        });
-
-        const response = await getCabanaRoute(new Request("http://localhost/api/cabanas/3"), {
-            params: Promise.resolve({ id: "3" }),
-        });
-
-        expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toEqual({
-            id: 3,
-            x: 4,
-            y: 5,
-            available: false,
-            bookedRoom: "101",
-            guestName: "Alice Smith",
-        });
-    });
-
-    it("rejects invalid cabana ids", async () => {
-        const response = await getCabanaRoute(new Request("http://localhost/api/cabanas/abc"), {
-            params: Promise.resolve({ id: "abc" }),
-        });
+    it.each([
+        { room: "", guestName: "Alice Smith" },
+        { room: "101", guestName: "" },
+        { room: "   ", guestName: "Alice Smith" },
+        { room: "101", guestName: "   " },
+    ])("rejects empty booking values: %o", async (requestBody) => {
+        const response = await postBookCabanaRoute(
+            new Request("http://localhost/api/cabanas/1/book", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(requestBody),
+            }),
+            { params: Promise.resolve({ id: "1" }) },
+        );
 
         expect(response.status).toBe(400);
-        await expect(response.json()).resolves.toEqual({ message: "Invalid cabana id" });
+        expect(bookCabanaMock).not.toHaveBeenCalled();
+    });
+
+    it("rejects non-string and excessively long booking values", async () => {
+        const unusualResponse = await postBookCabanaRoute(
+            new Request("http://localhost/api/cabanas/1/book", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ room: 101, guestName: ["Alice"] }),
+            }),
+            { params: Promise.resolve({ id: "1" }) },
+        );
+        const longResponse = await postBookCabanaRoute(
+            new Request("http://localhost/api/cabanas/1/book", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    room: "1".repeat(21),
+                    guestName: "A".repeat(101),
+                }),
+            }),
+            { params: Promise.resolve({ id: "1" }) },
+        );
+
+        expect(unusualResponse.status).toBe(400);
+        expect(longResponse.status).toBe(400);
+        expect(bookCabanaMock).not.toHaveBeenCalled();
     });
 
     it("books a cabana through the POST route", async () => {
@@ -98,7 +115,7 @@ describe("API routes", () => {
                 x: 0,
                 y: 0,
                 available: false,
-                bookedRoom: "101",
+                room: "101",
                 guestName: "Alice Smith",
             },
         });
@@ -114,11 +131,14 @@ describe("API routes", () => {
 
         expect(bookCabanaMock).toHaveBeenCalledWith(1, "101", "Alice Smith");
         expect(response.status).toBe(200);
-        await expect(response.json()).resolves.toMatchObject({
+        const body = await response.json();
+        expect(body).toEqual({
             success: true,
             message: "Cabana booked successfully",
             cabana: { id: 1, available: false },
         });
+        expect(body.cabana).not.toHaveProperty("guestName");
+        expect(body.cabana).not.toHaveProperty("room");
     });
 
     it("rejects malformed booking JSON bodies", async () => {
