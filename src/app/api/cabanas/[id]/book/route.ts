@@ -35,9 +35,18 @@ export async function POST(request: Request, { params }: Context) {
         );
     }
 
-    const room = typeof body.room === "string" ? body.room.trim() : "";
-    const guestName =
-        typeof body.guestName === "string" ? body.guestName.trim() : "";
+    if (
+        typeof body.room !== "string" ||
+        typeof body.guestName !== "string"
+    ) {
+        return NextResponse.json(
+            { message: "Room number and guest name must be strings" },
+            { status: 400 },
+        );
+    }
+
+    const room = body.room.trim();
+    const guestName = body.guestName.trim();
 
     if (!room || !guestName) {
         return NextResponse.json(

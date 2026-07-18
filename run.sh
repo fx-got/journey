@@ -67,7 +67,7 @@ export JOURNEY_BOOKINGS_PATH="$BOOKINGS_PATH"
 
 cd -- "$ROOT_DIR"
 
-if ! bun install; then
+if ! bun install --frozen-lockfile; then
   fail 'Dependency installation failed'
 fi
 

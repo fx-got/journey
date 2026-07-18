@@ -26,14 +26,16 @@ describe("API routes", () => {
     it("returns the full map payload", async () => {
         getMemoryMock.mockResolvedValue({
             map: [["W"]],
-            cabanas: [{
-                id: 1,
-                x: 0,
-                y: 0,
-                available: true,
-                bookedRoom: "101",
-                guestName: "Alice Smith",
-            }],
+            cabanas: [
+                {
+                    id: 1,
+                    x: 0,
+                    y: 0,
+                    available: true,
+                    bookedRoom: "101",
+                    guestName: "Alice Smith",
+                },
+            ],
         });
 
         const response = await getMapRoute();
@@ -62,6 +64,7 @@ describe("API routes", () => {
     });
 
     it.each([
+        {},
         { room: "", guestName: "Alice Smith" },
         { room: "101", guestName: "" },
         { room: "   ", guestName: "Alice Smith" },
@@ -78,6 +81,57 @@ describe("API routes", () => {
 
         expect(response.status).toBe(400);
         expect(bookCabanaMock).not.toHaveBeenCalled();
+    });
+
+    it("returns a not-found response for an unknown cabana", async () => {
+        bookCabanaMock.mockResolvedValue({
+            status: 404,
+            message: "Cabana not found",
+        });
+
+        const response = await postBookCabanaRoute(
+            new Request("http://localhost/api/cabanas/9999/book", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    room: "101",
+                    guestName: "Alice Smith",
+                }),
+            }),
+            { params: Promise.resolve({ id: "9999" }) },
+        );
+
+        expect(response.status).toBe(404);
+        await expect(response.json()).resolves.toEqual({
+            success: false,
+            message: "Cabana not found",
+            cabana: null,
+        });
+    });
+
+    it("handles data-file failures in the booking endpoint", async () => {
+        bookCabanaMock.mockRejectedValue(
+            new DataFileError("Could not read bookings file", 500),
+        );
+
+        const response = await postBookCabanaRoute(
+            new Request("http://localhost/api/cabanas/1/book", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    room: "101",
+                    guestName: "Alice Smith",
+                }),
+            }),
+            { params: Promise.resolve({ id: "1" }) },
+        );
+
+        expect(response.status).toBe(500);
+        await expect(response.json()).resolves.toEqual({
+            success: false,
+            message: "Could not read bookings file",
+            cabana: null,
+        });
     });
 
     it("rejects non-string and excessively long booking values", async () => {

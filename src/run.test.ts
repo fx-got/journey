@@ -110,7 +110,7 @@ describe("run.sh", () => {
 
         expect(result.status).toBe(0);
         await expect(readFile(fake.logPath, "utf8")).resolves.toBe(
-            `install\nrun build\nrun start\nmap=${path.join(projectRoot, "map.ascii")}\nbookings=${bookingsPath}\n`,
+            `install --frozen-lockfile\nrun build\nrun start\nmap=${path.join(projectRoot, "map.ascii")}\nbookings=${bookingsPath}\n`,
         );
     });
 
@@ -124,7 +124,7 @@ describe("run.sh", () => {
         expect(result.status).toBe(1);
         expect(result.stderr).toContain("Production build failed");
         await expect(readFile(fake.logPath, "utf8")).resolves.toBe(
-            "install\nrun build\n",
+            "install --frozen-lockfile\nrun build\n",
         );
     });
 });
