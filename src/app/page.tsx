@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 
 import { CabanaBookingModal } from "@/app/components/cabana-booking-modal";
 import { ResortMapSection } from "@/app/components/resort-map-section";
 import type {
     CabanaModalMode,
     Notice,
-    BookingSubmitEvent,
 } from "@/app/lib/resort-types";
 import type {
     BookingResponse,
@@ -48,13 +47,15 @@ async function fetchMap(): Promise<MapResponse> {
 
 export default function Home() {
     const [mapData, setMapData] = useState<MapResponse | null>(null);
-    const [selectedCabana, setSelectedCabana] = useState<Cabana | null>(null);
+    const [selectedCabanaId, setSelectedCabanaId] = useState<number | null>(null);
     const [room, setRoom] = useState("");
     const [guestName, setGuestName] = useState("");
     const [notice, setNotice] = useState<Notice | null>(null);
     const [loadingMap, setLoadingMap] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [modalMode, setModalMode] = useState<CabanaModalMode>("booking");
+    const selectedCabana =
+        mapData?.cabanas.find((cabana) => cabana.id === selectedCabanaId) ?? null;
 
     useEffect(() => {
         let cancelled = false;
@@ -102,7 +103,7 @@ export default function Home() {
         }
 
         const timeoutId = window.setTimeout(() => {
-            setSelectedCabana(null);
+            setSelectedCabanaId(null);
         }, BOOKING_SUCCESS_REDIRECT_DELAY_MS);
 
         return () => {
@@ -113,18 +114,11 @@ export default function Home() {
     async function refreshMap() {
         const data = await fetchMap();
         setMapData(data);
-
-        if (selectedCabana) {
-            const nextCabana = data.cabanas.find(
-                (cabana) => cabana.id === selectedCabana.id,
-            );
-            setSelectedCabana(nextCabana ?? null);
-        }
     }
 
     function handleCabanaClick(cabana: Cabana) {
         if (!cabana.available) {
-            setSelectedCabana(null);
+            setSelectedCabanaId(null);
             setNotice({
                 tone: "info",
                 message: "This cabana is not available.",
@@ -136,15 +130,15 @@ export default function Home() {
         setRoom("");
         setGuestName("");
         setModalMode("booking");
-        setSelectedCabana(cabana);
+        setSelectedCabanaId(cabana.id);
     }
 
     function handleModalClose() {
-        setSelectedCabana(null);
+        setSelectedCabanaId(null);
         setModalMode("booking");
     }
 
-    async function handleBookingSubmit(event: BookingSubmitEvent) {
+    async function handleBookingSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
         if (!selectedCabana) {

@@ -9,9 +9,12 @@ type Context = {
 };
 
 type BookCabanaRequest = {
-    room?: string;
-    guestName?: string;
+    room?: unknown;
+    guestName?: unknown;
 };
+
+const MAX_ROOM_LENGTH = 20;
+const MAX_GUEST_NAME_LENGTH = 100;
 
 export async function POST(request: Request, { params }: Context) {
     const { id } = await params;
@@ -32,12 +35,23 @@ export async function POST(request: Request, { params }: Context) {
         );
     }
 
-    const room = body.room?.trim();
-    const guestName = body.guestName?.trim();
+    const room = typeof body.room === "string" ? body.room.trim() : "";
+    const guestName =
+        typeof body.guestName === "string" ? body.guestName.trim() : "";
 
     if (!room || !guestName) {
         return NextResponse.json(
             { message: "Room number and guest name are required" },
+            { status: 400 },
+        );
+    }
+
+    if (
+        room.length > MAX_ROOM_LENGTH ||
+        guestName.length > MAX_GUEST_NAME_LENGTH
+    ) {
+        return NextResponse.json(
+            { message: "Room number or guest name is too long" },
             { status: 400 },
         );
     }
@@ -58,7 +72,12 @@ export async function POST(request: Request, { params }: Context) {
         {
             success: result.status === 200,
             message: result.message,
-            cabana: result.cabana ?? null,
+            cabana: result.cabana
+                ? {
+                      id: result.cabana.id,
+                      available: result.cabana.available,
+                  }
+                : null,
         },
         { status: result.status },
     );

@@ -1,4 +1,5 @@
 import {
+    type FormEvent,
     type MouseEvent,
     useEffect,
     useEffectEvent,
@@ -8,7 +9,6 @@ import {
 
 import { NoticeBanner } from "@/app/components/notice-banner";
 import type {
-    BookingSubmitEvent,
     CabanaModalMode,
     Notice,
 } from "@/app/lib/resort-types";
@@ -24,7 +24,7 @@ type CabanaBookingModalProps = {
     onClose: () => void;
     onRoomChange: (value: string) => void;
     onGuestNameChange: (value: string) => void;
-    onSubmit: (event: BookingSubmitEvent) => void | Promise<void>;
+    onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
 };
 
 export function CabanaBookingModal({
@@ -136,12 +136,6 @@ export function CabanaBookingModal({
                             <span className="ui-text-soft">Status:</span>{" "}
                             {mode === "booking" ? "Available" : "Booked"}
                         </div>
-                        {selectedCabana.guestName ? (
-                            <div className="mt-1">
-                                <span className="ui-text-soft">Guest:</span>{" "}
-                                {selectedCabana.guestName}
-                            </div>
-                        ) : null}
                     </div>
 
                     {mode === "booking" ? (

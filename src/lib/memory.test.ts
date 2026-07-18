@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { bookCabana, getCabanaById, getMemory, resetMemory } from "@/lib/memory";
+import { bookCabana, getMemory, resetMemory } from "@/lib/memory";
 
 afterEach(() => {
     resetMemory();
@@ -13,10 +13,11 @@ describe("memory booking flow", () => {
         expect(memory.map.length).toBeGreaterThan(0);
         expect(memory.cabanas.length).toBeGreaterThan(0);
         expect(memory.bookingsByRoom.get("101")?.guestName).toBe("Alice Smith");
+        expect(memory.reservations).toEqual([]);
     });
 
-    it("books an available cabana for a matching guest", async () => {
-        const result = await bookCabana(1, "101", "alice smith");
+    it("books with trimmed room and case-insensitive, trimmed guest name", async () => {
+        const result = await bookCabana(1, " 101 ", "  aLiCe SmItH  ");
 
         expect(result).toMatchObject({
             status: 200,
@@ -25,7 +26,10 @@ describe("memory booking flow", () => {
         expect(result.cabana).toMatchObject({
             id: 1,
             available: false,
-            bookedRoom: "101",
+        });
+        expect((await getMemory()).reservations).toContainEqual({
+            cabanaId: 1,
+            room: "101",
             guestName: "Alice Smith",
         });
     });
@@ -34,6 +38,29 @@ describe("memory booking flow", () => {
         await expect(bookCabana(1, "101", "Wrong Name")).resolves.toEqual({
             status: 400,
             message: "Room number and guest name do not match our records",
+        });
+    });
+
+    it("rejects a room that does not exist", async () => {
+        await expect(bookCabana(1, "999", "Alice Smith")).resolves.toEqual({
+            status: 400,
+            message: "Room number and guest name do not match our records",
+        });
+    });
+
+    it("rejects unexpected characters that do not match guest records", async () => {
+        await expect(
+            bookCabana(1, "101<script>", "Аліса 💥"),
+        ).resolves.toEqual({
+            status: 400,
+            message: "Room number and guest name do not match our records",
+        });
+    });
+
+    it("rejects a cabana that does not exist", async () => {
+        await expect(bookCabana(9999, "101", "Alice Smith")).resolves.toEqual({
+            status: 404,
+            message: "Cabana not found",
         });
     });
 
@@ -46,7 +73,14 @@ describe("memory booking flow", () => {
         });
     });
 
-    it("returns undefined for unknown cabana ids", async () => {
-        await expect(getCabanaById(9999)).resolves.toBeUndefined();
+    it("allows only one of two concurrent bookings for the same cabana", async () => {
+        const results = await Promise.all([
+            bookCabana(1, "101", "Alice Smith"),
+            bookCabana(1, "102", "Bob Jones"),
+        ]);
+
+        expect(results.map((result) => result.status).sort()).toEqual([200, 409]);
+        expect((await getMemory()).reservations).toHaveLength(1);
     });
+
 });

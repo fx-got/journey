@@ -56,4 +56,21 @@ describe("loadMap", () => {
             new DataFileError('Map file contains unsupported tile "X" on row 1'),
         );
     });
+
+    it("rejects an empty map", async () => {
+        await createMapFile("");
+
+        await expect(loadMap()).rejects.toEqual(
+            new DataFileError("Map file must not be empty"),
+        );
+    });
+
+    it("reports a missing map file", async () => {
+        process.env.JOURNEY_MAP_PATH = path.join(
+            tmpdir(),
+            "journey-missing-map.ascii",
+        );
+
+        await expect(loadMap()).rejects.toThrow("Could not read map file");
+    });
 });

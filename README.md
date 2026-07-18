@@ -5,7 +5,7 @@ Interactive resort map for viewing live cabana availability and booking poolside
 ## Features
 
 - Interactive resort map rendered from an ASCII layout file and image tiles
-- REST API for map data, cabana details, and cabana booking
+- REST API for map data and cabana booking
 - In-memory cabana booking state with immediate map refresh after booking
 - Guest validation against the provided bookings file
 - Human-readable validation and data-file error messages
@@ -35,15 +35,19 @@ Absolute paths are also supported:
 ./run.sh --map /absolute/path/to/map.ascii --bookings /absolute/path/to/bookings.json
 ```
 
-The app starts both the frontend and backend through the same Next.js process. By default it runs in development mode on port `3000`.
+`run.sh` installs dependencies, creates an optimized production build, and starts the production server on port `3000`. Relative data-file paths are resolved from the repository root, so the command behaves the same from any working directory. Absolute paths and paths containing spaces are supported.
+
+For development with hot reload, install dependencies and run Next.js directly:
+
+```bash
+bun install
+bun run dev
+```
 
 ## API
 
 - `GET /api/map`
 Returns the tile grid and all cabana availability data.
-
-- `GET /api/cabanas/:id`
-Returns one cabana by id.
 
 - `POST /api/cabanas/:id/book`
 Books an available cabana for a valid guest.
