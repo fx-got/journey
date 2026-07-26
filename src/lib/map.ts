@@ -42,7 +42,7 @@ function parseMap(data: string): Tile[][] {
     return row.split("").map((cell) => {
       if (!isTile(cell)) {
         throw new DataFileError(
-          `Map file contains unsupported tile \"${cell}\" on row ${rowIndex + 1}`,
+          `Map file contains unsupported tile "${cell}" on row ${rowIndex + 1}`,
         );
       }
 
