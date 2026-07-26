@@ -4,6 +4,10 @@ import { getPathSprite, getPoolBounds, TILE_SIZE } from "@/app/lib/resort-map";
 import type { Notice } from "@/app/lib/resort-types";
 import type { Cabana, MapResponse } from "@/lib/types";
 
+function getTileKey(x: number, y: number) {
+  return `${x}:${y}`;
+}
+
 type ResortMapSectionProps = {
   notice: Notice | null;
   loadingMap: boolean;
@@ -177,7 +181,7 @@ export function ResortMapSection({
                   if (!cabana) {
                     return (
                       <div
-                        key={`${x}-${y}`}
+                        key={getTileKey(x, y)}
                         aria-hidden="true"
                         className={tileClassName}
                         style={tileStyle}
@@ -189,7 +193,7 @@ export function ResortMapSection({
 
                   return (
                     <button
-                      key={`${x}-${y}`}
+                      key={getTileKey(x, y)}
                       type="button"
                       aria-label={`Cabana #${cabana.id} ${
                         cabana.available ? "available" : "booked"

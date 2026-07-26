@@ -62,7 +62,7 @@ export async function POST(request: Request, { params }: Context) {
     );
   }
 
-  let result;
+  let result: Awaited<ReturnType<typeof bookCabana>>;
 
   try {
     result = await bookCabana(cabanaId, room, guestName);

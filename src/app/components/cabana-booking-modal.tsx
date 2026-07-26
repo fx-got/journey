@@ -1,6 +1,5 @@
 import {
   type FormEvent,
-  type MouseEvent,
   useEffect,
   useEffectEvent,
   useId,
@@ -40,7 +39,6 @@ export function CabanaBookingModal({
   const descriptionId = useId();
   const roomInputRef = useRef<HTMLInputElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const backdropPointerDownRef = useRef(false);
   const handleClose = useEffectEvent(() => {
     onClose();
   });
@@ -65,37 +63,22 @@ export function CabanaBookingModal({
     } else {
       closeButtonRef.current?.focus();
     }
-  }, [mode, selectedCabana.id]);
-
-  function handleBackdropMouseDown(event: MouseEvent<HTMLDivElement>) {
-    // Only treat a backdrop click as dismiss intent if the gesture started there.
-    backdropPointerDownRef.current = event.target === event.currentTarget;
-  }
-
-  function handleBackdropClick(event: MouseEvent<HTMLDivElement>) {
-    if (
-      backdropPointerDownRef.current &&
-      event.target === event.currentTarget
-    ) {
-      onClose();
-    }
-
-    backdropPointerDownRef.current = false;
-  }
+  }, [mode]);
 
   return (
-    <div
-      className="fixed inset-0 z-20 flex items-center justify-center bg-[#16121073] px-4 py-8"
-      onMouseDown={handleBackdropMouseDown}
-      onClick={handleBackdropClick}
-    >
+    <div className="fixed inset-0 z-20 flex items-center justify-center px-4 py-8">
+      <button
+        type="button"
+        aria-label="Close booking dialog"
+        className="absolute inset-0 bg-[#16121073]"
+        onClick={onClose}
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="ui-panel ui-shadow-panel w-full max-w-md rounded-4xl border p-6"
-        onClick={(event) => event.stopPropagation()}
+        className="ui-panel ui-shadow-panel relative w-full max-w-md rounded-4xl border p-6"
       >
         <p className="ui-text-accent text-xs font-semibold uppercase tracking-[0.35em] opacity-70">
           Cabana booking
