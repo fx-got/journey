@@ -47,10 +47,10 @@ bun run dev
 ## API
 
 - `GET /api/map`
-Returns the tile grid and all cabana availability data.
+  Returns the tile grid and all cabana availability data.
 
 - `POST /api/cabanas/:id/book`
-Books an available cabana for a valid guest.
+  Books an available cabana for a valid guest.
 
 Request body:
 
@@ -100,25 +100,25 @@ This solution keeps the app as a single Next.js project with App Router API rout
 ## Project Structure
 
 - `src/app/page.tsx`
-Main client page and booking flow state.
+  Main client page and booking flow state.
 
 - `src/app/api`
-REST API routes.
+  REST API routes.
 
 - `src/lib`
-Server-side data loading, validation, and booking logic.
+  Server-side data loading, validation, and booking logic.
 
 - `src/app/components`
-Map and modal UI components.
+  Map and modal UI components.
 
 - `map.ascii`
-Default resort layout.
+  Default resort layout.
 
 - `bookings.json`
-Default guest data.
+  Default guest data.
 
 - `AI.md`
-AI-assisted workflow notes.
+  AI-assisted workflow notes.
 
 ## Notes
 

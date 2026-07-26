@@ -110,7 +110,9 @@ body {
   }
 
   .ui-ring-accent {
-    box-shadow: 0 0 0 2px var(--color-accent), 0 0 0 4px var(--color-canvas);
+    box-shadow:
+      0 0 0 2px var(--color-accent),
+      0 0 0 4px var(--color-canvas);
   }
 
   .ui-notice-success {
