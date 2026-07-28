@@ -16,50 +16,51 @@ type BookCabanaRequest = {
 const MAX_ROOM_LENGTH = 20;
 const MAX_GUEST_NAME_LENGTH = 100;
 
+function badRequest(message: string) {
+  return NextResponse.json(
+    { success: false, message, cabana: null },
+    { status: 400 },
+  );
+}
+
 export async function POST(request: Request, { params }: Context) {
   const { id } = await params;
   const cabanaId = Number(id);
 
   if (!Number.isInteger(cabanaId) || cabanaId < 1) {
-    return NextResponse.json({ message: "Invalid cabana id" }, { status: 400 });
+    return badRequest("Invalid cabana id");
   }
 
-  let body: BookCabanaRequest;
+  let body: unknown;
 
   try {
-    body = (await request.json()) as BookCabanaRequest;
+    body = await request.json();
   } catch {
-    return NextResponse.json(
-      { message: "Request body must be valid JSON" },
-      { status: 400 },
-    );
+    return badRequest("Request body must be valid JSON");
   }
 
-  if (typeof body.room !== "string" || typeof body.guestName !== "string") {
-    return NextResponse.json(
-      { message: "Room number and guest name must be strings" },
-      { status: 400 },
-    );
+  if (typeof body !== "object" || body === null) {
+    return badRequest("Request body must be an object");
   }
 
-  const room = body.room.trim();
-  const guestName = body.guestName.trim();
+  const { room: rawRoom, guestName: rawGuestName } = body as BookCabanaRequest;
+
+  if (typeof rawRoom !== "string" || typeof rawGuestName !== "string") {
+    return badRequest("Room number and guest name must be strings");
+  }
+
+  const room = rawRoom.trim();
+  const guestName = rawGuestName.trim();
 
   if (!room || !guestName) {
-    return NextResponse.json(
-      { message: "Room number and guest name are required" },
-      { status: 400 },
-    );
+    return badRequest("Room number and guest name are required");
   }
 
   if (
     room.length > MAX_ROOM_LENGTH ||
     guestName.length > MAX_GUEST_NAME_LENGTH
   ) {
-    return NextResponse.json(
-      { message: "Room number or guest name is too long" },
-      { status: 400 },
-    );
+    return badRequest("Room number or guest name is too long");
   }
 
   let result: Awaited<ReturnType<typeof bookCabana>>;

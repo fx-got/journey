@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useEffect, useState } from "react";
+import { type SubmitEvent, useEffect, useState } from "react";
 
 import { CabanaBookingModal } from "@/app/components/cabana-booking-modal";
 import { ResortMapSection } from "@/app/components/resort-map-section";
@@ -26,6 +26,10 @@ async function getResponseMessage(
   }
 }
 
+function getErrorMessage(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
+
 async function fetchMap(): Promise<MapResponse> {
   const response = await fetch("/api/map", { cache: "no-store" });
 
@@ -36,6 +40,25 @@ async function fetchMap(): Promise<MapResponse> {
   }
 
   return (await response.json()) as MapResponse;
+}
+
+async function submitBooking(
+  cabanaId: number,
+  room: string,
+  guestName: string,
+): Promise<BookingResponse> {
+  const response = await fetch(`/api/cabanas/${cabanaId}/book`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ room, guestName }),
+  });
+  if (!response.ok) {
+    throw new Error(
+      await getResponseMessage(response, "Booking failed. Please try again."),
+    );
+  }
+
+  return (await response.json()) as BookingResponse;
 }
 
 export default function Home() {
@@ -66,10 +89,7 @@ export default function Home() {
         if (!cancelled) {
           setNotice({
             tone: "error",
-            message:
-              error instanceof Error
-                ? error.message
-                : "Failed to load resort map",
+            message: getErrorMessage(error, "Failed to load resort map"),
           });
         }
       } finally {
@@ -131,7 +151,7 @@ export default function Home() {
     setModalMode("booking");
   }
 
-  async function handleBookingSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleBookingSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!selectedCabana) {
@@ -142,20 +162,7 @@ export default function Home() {
     setNotice(null);
 
     try {
-      const response = await fetch(`/api/cabanas/${selectedCabana.id}/book`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ room, guestName }),
-      });
-
-      const result = (await response.json()) as BookingResponse;
-
-      if (!response.ok) {
-        setNotice({ tone: "error", message: result.message });
-        return;
-      }
+      const result = await submitBooking(selectedCabana.id, room, guestName);
 
       setModalMode("confirmed");
       setRoom("");
@@ -170,18 +177,13 @@ export default function Home() {
           tone: "success",
           message:
             `${result.message} The booking was saved, but the map could not be refreshed: ` +
-            (error instanceof Error
-              ? error.message
-              : "Failed to load resort map"),
+            getErrorMessage(error, "Failed to load resort map"),
         });
       }
     } catch (error) {
       setNotice({
         tone: "error",
-        message:
-          error instanceof Error
-            ? error.message
-            : "Booking failed. Please try again.",
+        message: getErrorMessage(error, "Booking failed. Please try again."),
       });
     } finally {
       setSubmitting(false);

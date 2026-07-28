@@ -2,9 +2,8 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-
-import { DataFileError } from "@/lib/data-errors";
 import { readBookings } from "@/lib/bookings";
+import { DataFileError } from "@/lib/data-errors";
 
 const tempDirs: string[] = [];
 

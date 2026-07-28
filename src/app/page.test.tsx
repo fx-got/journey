@@ -48,7 +48,7 @@ describe("Home page", () => {
           success: true,
           message: "Cabana booked successfully",
           cabana: {
-            ...baseCabana,
+            id: baseCabana.id,
             available: false,
           },
         }),

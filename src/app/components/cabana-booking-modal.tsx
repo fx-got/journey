@@ -1,5 +1,5 @@
 import {
-  type FormEvent,
+  type SubmitEvent,
   useEffect,
   useEffectEvent,
   useId,
@@ -20,7 +20,7 @@ type CabanaBookingModalProps = {
   onClose: () => void;
   onRoomChange: (value: string) => void;
   onGuestNameChange: (value: string) => void;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void | Promise<void>;
 };
 
 export function CabanaBookingModal({
@@ -93,23 +93,14 @@ export function CabanaBookingModal({
                 ? `Reserve cabana #${selectedCabana.id}`
                 : `Cabana #${selectedCabana.id} booked`}
             </h2>
-            {mode === "booking" ? (
-              <p
-                id={descriptionId}
-                className="ui-text-muted mt-2 text-sm leading-6"
-              >
-                Enter the guest room number and full name exactly as they appear
-                in the resort booking list.
-              </p>
-            ) : (
-              <p
-                id={descriptionId}
-                className="ui-text-muted mt-2 text-sm leading-6"
-              >
-                Your reservation is confirmed. You will be returned to the map
-                automatically.
-              </p>
-            )}
+            <p
+              id={descriptionId}
+              className="ui-text-muted mt-2 text-sm leading-6"
+            >
+              {mode === "booking"
+                ? "Enter the guest room number and full name exactly as they appear in the resort booking list."
+                : "Your reservation is confirmed. You will be returned to the map automatically."}
+            </p>
           </div>
 
           <div className="ui-panel-muted ui-text-muted rounded-2xl border p-4 text-sm">
@@ -176,16 +167,14 @@ export function CabanaBookingModal({
               </div>
             </form>
           ) : (
-            <div className="flex gap-3">
-              <button
-                ref={closeButtonRef}
-                type="button"
-                onClick={onClose}
-                className="ui-button-primary flex-1 rounded-2xl px-4 py-3 font-semibold transition disabled:cursor-not-allowed"
-              >
-                Back to map
-              </button>
-            </div>
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              className="ui-button-primary w-full rounded-2xl px-4 py-3 font-semibold transition"
+            >
+              Back to map
+            </button>
           )}
         </div>
       </div>

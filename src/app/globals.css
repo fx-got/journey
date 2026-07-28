@@ -14,7 +14,6 @@
   --panel-border: #4f403473;
   --panel-muted-bg: #1d1714cc;
   --panel-muted-border: #4f40344d;
-  --border-soft: #4f403459;
   --notice-accent-bg: #dcc38a29;
   --notice-accent-border: #dcc38a73;
   --notice-danger-bg: #d6909d29;
@@ -39,7 +38,6 @@
   --color-panel-border: var(--panel-border);
   --color-panel-muted-bg: var(--panel-muted-bg);
   --color-panel-muted-border: var(--panel-muted-border);
-  --color-border-soft: var(--border-soft);
   --color-notice-accent-bg: var(--notice-accent-bg);
   --color-notice-accent-border: var(--notice-accent-border);
   --color-notice-danger-bg: var(--notice-danger-bg);
@@ -79,10 +77,6 @@ body {
     border-color: var(--color-border);
   }
 
-  .ui-border-soft {
-    border-color: var(--color-border-soft);
-  }
-
   .ui-text-main {
     color: var(--color-text);
   }
@@ -115,7 +109,8 @@ body {
       0 0 0 4px var(--color-canvas);
   }
 
-  .ui-notice-success {
+  .ui-notice-success,
+  .ui-notice-info {
     background-color: var(--color-notice-accent-bg);
     border-color: var(--color-notice-accent-border);
     color: var(--color-text);
@@ -124,12 +119,6 @@ body {
   .ui-notice-error {
     background-color: var(--color-notice-danger-bg);
     border-color: var(--color-notice-danger-border);
-    color: var(--color-text);
-  }
-
-  .ui-notice-info {
-    background-color: var(--color-notice-accent-bg);
-    border-color: var(--color-notice-accent-border);
     color: var(--color-text);
   }
 
@@ -168,21 +157,5 @@ body {
   .ui-cabana-id {
     background-color: var(--color-cabana-id-bg);
     color: var(--color-text);
-  }
-
-  .ui-swatch-accent {
-    background-color: var(--color-accent);
-  }
-
-  .ui-swatch-danger {
-    background-color: var(--color-danger);
-  }
-
-  .ui-swatch-muted {
-    background-color: var(--color-text-muted);
-  }
-
-  .ui-swatch-soft {
-    background-color: var(--color-text-soft);
   }
 }

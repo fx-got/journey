@@ -61,6 +61,7 @@ describe("API routes", () => {
   });
 
   it.each([
+    null,
     {},
     { room: "", guestName: "Alice Smith" },
     { room: "101", guestName: "" },
@@ -204,7 +205,9 @@ describe("API routes", () => {
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
+      success: false,
       message: "Request body must be valid JSON",
+      cabana: null,
     });
   });
 });
